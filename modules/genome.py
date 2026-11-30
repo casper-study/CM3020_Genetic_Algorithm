@@ -1,6 +1,7 @@
 import numpy as np
 from numpy.typing import NDArray
 from typing import TypedDict, Literal, cast
+from xml.dom.minidom import getDOMImplementation, Document, Element
 import copy
 
 
@@ -79,6 +80,106 @@ class URDFLink:
         self.control_waveform = control_waveform
         self.control_amp = control_amp
         self.control_freq = control_freq
+
+    def to_link_element(self, a_dom: Document | None = None) -> Element:
+        if a_dom is None:
+            dom_impl = getDOMImplementation()
+            a_dom = dom_impl.createDocument(None, "robot", None)
+
+        # Create tags for visual
+        link_tag = a_dom.createElement("link")
+        link_tag.setAttribute("name", self.name)
+        visual_tag = a_dom.createElement("visual")
+        geometry_tag = a_dom.createElement("geometry")
+        cylinder_tag = a_dom.createElement("cylinder")
+        cylinder_tag.setAttribute("length", str(self.link_length))
+        cylinder_tag.setAttribute("radius", str(self.link_radius))
+        geometry_tag.appendChild(cylinder_tag)
+        visual_tag.appendChild(geometry_tag)
+
+        # Copy tags from visual for collision
+        collision_tag = a_dom.createElement("collision")
+        geom_tag_copy = geometry_tag.cloneNode(True)
+        collision_tag.appendChild(geom_tag_copy)  # type: ignore
+
+        # Create tags for inertial
+        inertial_tag = a_dom.createElement("inertial")
+        mass_tag = a_dom.createElement("mass")
+        mass = np.pi * (self.link_radius**2) * self.link_length  # mass by Volume
+        mass_tag.setAttribute("value", str(mass))
+        # mass_tag.setAttribute("value", str(self.link_mass))
+        inertia_tag = a_dom.createElement("inertia")
+        inertia_tag.setAttribute("ixx", "0.03")
+        inertia_tag.setAttribute("iyy", "0.03")
+        inertia_tag.setAttribute("izz", "0.03")
+        inertia_tag.setAttribute("ixy", "0")
+        inertia_tag.setAttribute("ixz", "0")
+        inertia_tag.setAttribute("iyz", "0")
+        inertial_tag.appendChild(mass_tag)
+        inertial_tag.appendChild(inertia_tag)
+
+        # Overall append
+        link_tag.appendChild(visual_tag)
+        link_tag.appendChild(collision_tag)
+        link_tag.appendChild(inertial_tag)
+
+        return link_tag
+
+    def to_joint_element(self, a_dom: Document | None = None) -> Element:
+        if a_dom is None:
+            dom_impl = getDOMImplementation()
+            a_dom = dom_impl.createDocument(None, "robot", None)
+
+        """
+        <joint name="base_to_sub2" type="revolute">
+            <parent link="base_link" />
+            <child link="sub2_link" />
+            <axis xyz="1 0 0" />
+            <limit effort="10" upper="0" lower="10" velocity="1" />
+            <origin rpy="0 0 0" xyz="0 0.5 0" />
+        </joint>
+        """
+        joint_tag = a_dom.createElement("joint")
+        joint_name = f"{self.name}_to_{self.parent_name}"
+        joint_tag.setAttribute("name", joint_name)
+        joint_type = "revolute" if self.joint_type >= 0.5 else "fixed"
+        joint_tag.setAttribute("type", joint_type)
+
+        parent_tag = a_dom.createElement("parent")
+        parent_tag.setAttribute("link", self.parent_name)  # type: ignore
+
+        child_tag = a_dom.createElement("child")
+        child_tag.setAttribute("link", self.name)
+
+        axis_tag = a_dom.createElement("axis")
+        if self.joint_axis_xyz <= 0.33:
+            axis_attr = "1 0 0"
+        elif self.joint_axis_xyz > 0.66:
+            axis_attr = "0 0 1"
+        else:
+            axis_attr = "0 1 0"
+        axis_tag.setAttribute("xyz", axis_attr)
+
+        limit_tag = a_dom.createElement("limit")
+        limit_tag.setAttribute("effort", "1")
+        limit_tag.setAttribute("upper", "0")
+        limit_tag.setAttribute("lower", "0")
+        limit_tag.setAttribute("velocity", "1")
+
+        origin_tag = a_dom.createElement("origin")
+        rpy = f"{self.joint_origin_roll} {self.joint_origin_pitch} {self.joint_origin_yaw}"
+        origin_tag.setAttribute("rpy", rpy)
+        xyz = f"{self.joint_origin_x} {self.joint_origin_y} {self.joint_origin_z}"
+        origin_tag.setAttribute("xyz", xyz)
+
+        # Overall append
+        joint_tag.appendChild(parent_tag)
+        joint_tag.appendChild(child_tag)
+        joint_tag.appendChild(axis_tag)
+        joint_tag.appendChild(limit_tag)
+        joint_tag.appendChild(origin_tag)
+
+        return joint_tag
 
     def __repr__(self) -> str:
         return f"{self.name}"
