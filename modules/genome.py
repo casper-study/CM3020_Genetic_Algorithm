@@ -81,6 +81,9 @@ class URDFLink:
         self.control_amp = control_amp
         self.control_freq = control_freq
 
+        # default parameters
+        self.sibling_index = 1
+
     def to_link_element(self, a_dom: Document | None = None) -> Element:
         if a_dom is None:
             dom_impl = getDOMImplementation()
@@ -167,7 +170,7 @@ class URDFLink:
         limit_tag.setAttribute("velocity", "1")
 
         origin_tag = a_dom.createElement("origin")
-        rpy = f"{self.joint_origin_roll} {self.joint_origin_pitch} {self.joint_origin_yaw}"
+        rpy = f"{self.joint_origin_roll * self.sibling_index} {self.joint_origin_pitch} {self.joint_origin_yaw}"
         origin_tag.setAttribute("rpy", rpy)
         xyz = f"{self.joint_origin_x} {self.joint_origin_y} {self.joint_origin_z}"
         origin_tag.setAttribute("xyz", xyz)
@@ -304,6 +307,7 @@ class Genome:
         links: list[URDFLink],
         expanded_links: list | None = None,
         parent_name: str | None = None,
+        sibling_index: int = 1,
     ) -> list[URDFLink]:
         # Initialize at the first time
         if expanded_links is None:
@@ -313,12 +317,17 @@ class Genome:
         root_copy = copy.copy(root_link)
         root_copy.name += f"_{len(expanded_links)}"
         root_copy.parent_name = parent_name
+        root_copy.sibling_index = sibling_index
         expanded_links.append(root_copy)
 
         # Recursive through children
         children = [l for l in links if l.parent_name == root_link.name]
         for c in children:
+            sibling_idx = 1
             for _ in range(c.recur):
-                Genome.expand_URDFLinks(c, links, expanded_links, root_copy.name)
+                Genome.expand_URDFLinks(
+                    c, links, expanded_links, root_copy.name, sibling_idx
+                )
+                sibling_idx += 1
 
         return expanded_links
