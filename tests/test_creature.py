@@ -22,17 +22,17 @@ class TestCreature(unittest.TestCase):
     def test_to_XML(self):
         c = creature.Creature(4)
         xml_str = c.to_xml()
-        file_name = "robot.urdf"
+        file_path = "./outputs/test_to_XML.urdf"
 
-        with open(file_name, "w") as f:
+        with open(file_path, "w") as f:
             f.write(f'<?xml version="1.0"?>\n{xml_str}')
 
-        self.assertTrue(Path(file_name).exists())
+        self.assertTrue(Path(file_path).exists())
 
     def test_load_URDF(self):
-        file_name = "robot.urdf"
+        file_path = "./outputs/robot.urdf"
 
-        with open(file_name, "w") as f:
+        with open(file_path, "w") as f:
             self.assertIsNotNone(f)
 
 
