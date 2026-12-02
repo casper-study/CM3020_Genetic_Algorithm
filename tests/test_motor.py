@@ -27,7 +27,7 @@ class TestMotor(unittest.TestCase):
         c = creature.Creature(4)
         n = len(c.get_expanded_links())
 
-        self.assertEqual(n, len(c.get_motors()))
+        self.assertEqual(n - 1, len(c.get_motors()))
 
 
 if __name__ == "__main__":

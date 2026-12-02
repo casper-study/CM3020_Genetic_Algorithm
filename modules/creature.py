@@ -22,7 +22,7 @@ class Motor:
         if self.waveform == MotorType.PULSE:
             output = self.amp if self.phase < np.pi else 0.0
         elif self.waveform == MotorType.SINE:
-            output = np.sin(self.phase)
+            output = np.sin(self.phase) * self.amp
         else:
             raise ValueError("Unsupport waveform")
 
