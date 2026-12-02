@@ -38,6 +38,9 @@ class Creature:
         self.expanded_links = None
         self.motors = None
 
+        self.get_flat_links()
+        self.get_expanded_links()
+
     def get_flat_links(self, retrieve_again: bool = False) -> list[URDFLink]:
         if (self.flat_links is not None) and (not retrieve_again):
             return self.flat_links
@@ -56,7 +59,7 @@ class Creature:
 
         return self.expanded_links
 
-    def to_xml(self) -> str:
+    def to_xml(self, path: str) -> str:
         expanded_links = self.expanded_links
         if expanded_links is None:
             expanded_links = self.get_expanded_links()
@@ -80,7 +83,11 @@ class Creature:
                 continue
             robot_tag.appendChild(link.to_joint_element(a_dom))
 
-        return robot_tag.toprettyxml()
+        xml_str = robot_tag.toprettyxml()
+        with open(path, "w") as f:
+            f.write(f'<?xml version="1.0"?>\n{xml_str}')
+
+        return xml_str
 
     def get_motors(self) -> list[Motor]:
         if self.expanded_links is None:
