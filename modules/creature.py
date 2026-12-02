@@ -37,6 +37,8 @@ class Creature:
         self.flat_links = None
         self.expanded_links = None
         self.motors = None
+        self.start_position = None
+        self.last_position = None
 
         self.get_flat_links()
         self.get_expanded_links()
@@ -104,3 +106,9 @@ class Creature:
             self.motors.append(m)
 
         return self.motors
+
+    def update_position(self, posistion: list[float]) -> None:
+        if self.start_position is None:
+            self.start_position = posistion
+        else:
+            self.last_position = posistion
