@@ -1,5 +1,32 @@
 from modules.genome import Genome, URDFLink
 from xml.dom.minidom import getDOMImplementation
+from enum import Enum
+import numpy as np
+
+
+class MotorType(Enum):
+    PULSE = 1
+    SINE = 2
+
+
+class Motor:
+    def __init__(self, waveform: float, amp: float, freq: float) -> None:
+        self.waveform = MotorType.PULSE if waveform <= 0.5 else MotorType.SINE
+        self.amp = amp
+        self.freq = freq
+        self.phase = 0
+
+    def get_output(self) -> float:
+        self.phase = (self.phase + self.freq) % (np.pi * 2)
+
+        if self.waveform == MotorType.PULSE:
+            output = self.amp if self.phase < np.pi else 0.0
+        elif self.waveform == MotorType.SINE:
+            output = np.sin(self.phase)
+        else:
+            raise ValueError("Unsupport waveform")
+
+        return output
 
 
 class Creature:
@@ -9,6 +36,7 @@ class Creature:
         self.dna = Genome.get_random_genome(self.args_num, gene_count)
         self.flat_links = None
         self.expanded_links = None
+        self.motors = None
 
     def get_flat_links(self, retrieve_again: bool = False) -> list[URDFLink]:
         if (self.flat_links is not None) and (not retrieve_again):
@@ -53,3 +81,19 @@ class Creature:
             robot_tag.appendChild(link.to_joint_element(a_dom))
 
         return robot_tag.toprettyxml()
+
+    def get_motors(self) -> list[Motor]:
+        if self.expanded_links is None:
+            self.get_expanded_links()
+            assert self.expanded_links is not None
+        if self.motors is not None:
+            return self.motors
+
+        self.motors = []
+        for i in range(1, len(self.expanded_links)):
+            l = self.expanded_links[i]
+
+            m = Motor(l.control_waveform, l.control_amp, l.control_freq)
+            self.motors.append(m)
+
+        return self.motors
