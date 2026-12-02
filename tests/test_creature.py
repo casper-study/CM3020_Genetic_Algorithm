@@ -22,7 +22,7 @@ class TestCreature(unittest.TestCase):
     def test_to_XML(self):
         c = creature.Creature(4)
         file_path = "./outputs/test_to_XML.urdf"
-        xml_str = c.to_xml(file_path)
+        xml_str = c.to_urdf(file_path)
 
         self.assertTrue(Path(file_path).exists())
 

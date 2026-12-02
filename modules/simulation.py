@@ -24,7 +24,7 @@ class Simulation:
         dt_utc = datetime.fromtimestamp(time.time(), tz=timezone.utc)
         dt_formatted = dt_utc.strftime("%Y%m%d_%H%M%S")
         path = f"{root_path}/{dt_formatted}.urdf"
-        creature.to_xml(path)
+        creature.to_urdf(path)
 
         c_id = pb.loadURDF(path, physicsClientId=self.PHYSICS_CLIENT_ID)
         for step in range(iterations):

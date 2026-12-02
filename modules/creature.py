@@ -44,6 +44,17 @@ class Creature:
         self.get_expanded_links()
 
     def get_flat_links(self, retrieve_again: bool = False) -> list[URDFLink]:
+        """
+        Decode the Genome into a list of URDFLinks without applying link recurrence.
+        Note that this function will directly return the value of self.flat_links if it is not None.
+
+        Args:
+            retrieve_again: An option that re-construct the links from Genome
+
+        Return:
+            A list of URDFLink objects
+        """
+
         if (self.flat_links is not None) and (not retrieve_again):
             return self.flat_links
 
@@ -53,15 +64,35 @@ class Creature:
         return self.flat_links
 
     def get_expanded_links(self, retrieve_again: bool = False) -> list[URDFLink]:
+        """
+        Expand flat_links from the root link based on each link's recur count.
+        Note that this function will directly return the value of self.expanded_links if it is not None.
+
+        Args:
+            retrieve_again: An option that re-construct the links from Genome
+
+        Return:
+            A list of URDFLink objects
+        """
         if (self.expanded_links is not None) and (not retrieve_again):
             return self.expanded_links
 
-        flat_links = self.get_flat_links()
+        flat_links = self.get_flat_links(retrieve_again)
         self.expanded_links = Genome.expand_URDFLinks(flat_links[0], flat_links)
 
         return self.expanded_links
 
-    def to_xml(self, path: str) -> str:
+    def to_urdf(self, path: str) -> str:
+        """
+        Convert expaned_links into a urdf file.
+
+        Args:
+            path: File path to save the generated URDF
+
+        Return:
+            The content of urdf without the XML declaration.
+        """
+
         expanded_links = self.expanded_links
         if expanded_links is None:
             expanded_links = self.get_expanded_links()
@@ -92,6 +123,13 @@ class Creature:
         return xml_str
 
     def get_motors(self) -> list[Motor]:
+        """
+        Establish motors based on the configuration of each link excluding the root link.
+
+        Return:
+            A list of Motor objects
+        """
+
         if self.expanded_links is None:
             self.get_expanded_links()
             assert self.expanded_links is not None
@@ -108,6 +146,14 @@ class Creature:
         return self.motors
 
     def update_position(self, posistion: list[float]) -> None:
+        """
+        Store position at self.start_position at first time.
+        Afterwards, it store at self.last_position
+
+        Args:
+            position: A list of float corresponding to x, y, and z
+        """
+
         if self.start_position is None:
             self.start_position = posistion
         else:
