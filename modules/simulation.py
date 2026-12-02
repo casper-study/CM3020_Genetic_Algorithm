@@ -1,13 +1,16 @@
 import pybullet as pb
 from modules.creature import Creature
+from modules.population import Population
+from multiprocessing import Pool
 import uuid
 import time
 from datetime import datetime, timezone
 
 
 class Simulation:
-    def __init__(self) -> None:
+    def __init__(self, id: int = 0) -> None:
         self.PHYSICS_CLIENT_ID = pb.connect(pb.DIRECT)
+        self.id = id
 
     def run(self, creature: Creature, root_path: str, iterations=2400) -> None:
         """
@@ -80,3 +83,44 @@ class Simulation:
                 force=5,
                 physicsClientId=self.PHYSICS_CLIENT_ID,
             )
+
+
+class ThreadSimulation:
+    def __init__(self, pool_size: int) -> None:
+        self.pool = [Simulation(i) for i in range(pool_size)]
+
+    def eval_population(self, population: Population, iterations: int = 2400):
+        pool_args = []
+        size = len(self.pool)
+        n = len(population.creatures)
+
+        for i in range(0, n, size):
+            args = []
+            for j in range(i, i + size):
+                if j == n:
+                    break
+
+                simulation_id = j % len(self.pool)
+                args.append(
+                    [self.pool[simulation_id], population.creatures[j], iterations]
+                )
+
+            pool_args.append(args)
+
+        new_creatures = []
+        for args in pool_args:
+            with Pool(size) as p:
+                creatures = p.starmap(ThreadSimulation.execute, args)
+                new_creatures.extend(creatures)
+
+        population.creatures = new_creatures
+
+    @staticmethod
+    def execute(
+        simulation: Simulation,
+        creature: Creature,
+        iterations: int,
+        root_path: str = "./outputs",
+    ) -> Creature:
+        simulation.run(creature, root_path, iterations)
+        return creature
