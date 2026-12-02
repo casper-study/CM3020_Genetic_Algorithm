@@ -27,7 +27,7 @@ class TestCreature(unittest.TestCase):
         self.assertTrue(Path(file_path).exists())
 
     def test_load_URDF(self):
-        file_path = "./outputs/robot.urdf"
+        file_path = "./outputs/test_load_URDF.urdf"
 
         with open(file_path, "w") as f:
             self.assertIsNotNone(f)
