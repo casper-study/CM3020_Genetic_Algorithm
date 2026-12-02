@@ -1,5 +1,6 @@
 import pybullet as pb
 from modules.creature import Creature
+import uuid
 import time
 from datetime import datetime, timezone
 
@@ -17,18 +18,30 @@ class Simulation:
             root_path: Where will the urdf file be saved
             iterations: How many iterations will run this execution. Default by 2400.
         """
+        p_id = self.PHYSICS_CLIENT_ID
 
-        pb.resetSimulation(self.PHYSICS_CLIENT_ID)
-        pb.setGravity(0, 0, -10, self.PHYSICS_CLIENT_ID)
+        # Setup simulation environment
+        pb.resetSimulation(p_id)
+        pb.setPhysicsEngineParameter(enableFileCaching=0, physicsClientId=p_id)
+        pb.setGravity(0, 0, -10, p_id)
 
+        floor_shpae = pb.createCollisionShape(pb.GEOM_PLANE, physicsClientId=p_id)
+        floor = pb.createMultiBody(floor_shpae, floor_shpae, physicsClientId=p_id)
+
+        # File generation
         dt_utc = datetime.fromtimestamp(time.time(), tz=timezone.utc)
         dt_formatted = dt_utc.strftime("%Y%m%d_%H%M%S")
-        path = f"{root_path}/{dt_formatted}.urdf"
+        uid = uuid.uuid4().hex[:8]
+        path = f"{root_path}/{dt_formatted}_{uid}.urdf"
         creature.to_urdf(path)
 
-        c_id = pb.loadURDF(path, physicsClientId=self.PHYSICS_CLIENT_ID)
+        # Setup creature
+        c_id = pb.loadURDF(path, physicsClientId=p_id)
+        pb.resetBasePositionAndOrientation(c_id, [0, 0, 3], [0, 0, 0, 1], p_id)
+
+        # Simulation
         for step in range(iterations):
-            pb.stepSimulation(physicsClientId=self.PHYSICS_CLIENT_ID)
+            pb.stepSimulation(physicsClientId=p_id)
 
             if step % 24 == 0:
                 self._update_motors(c_id, creature)
