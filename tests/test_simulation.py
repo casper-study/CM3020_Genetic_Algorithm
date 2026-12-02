@@ -12,14 +12,14 @@ class TestSimulation(unittest.TestCase):
     def test_run(self):
         s = simulation.Simulation()
         c = creature.Creature(3)
-        s.run_creature(c, "./outputs")
+        s.run(c, "./outputs")
 
         self.assertNotEqual(c.start_position, c.last_position)
 
     def test_distance_travelled(self):
         s = simulation.Simulation()
         c = creature.Creature(3)
-        s.run_creature(c, "./outputs")
+        s.run(c, "./outputs")
         dist = c.get_distance_travelled()
 
         print(dist)
@@ -30,7 +30,7 @@ class TestSimulation(unittest.TestCase):
         p = population.Population(10, 3)
         s = simulation.Simulation()
         for c in p.creatures:
-            s.run_creature(c, "./outputs")
+            s.run(c, "./outputs")
 
         distance = [c.get_distance_travelled() for c in p.creatures]
         print(distance)

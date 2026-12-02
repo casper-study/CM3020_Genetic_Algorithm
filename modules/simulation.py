@@ -9,7 +9,7 @@ class Simulation:
     def __init__(self) -> None:
         self.PHYSICS_CLIENT_ID = pb.connect(pb.DIRECT)
 
-    def run_creature(self, creature: Creature, root_path: str, iterations=2400) -> None:
+    def run(self, creature: Creature, root_path: str, iterations=2400) -> None:
         """
         Execute an simulation of a creature within specific iterations.
 
@@ -39,6 +39,11 @@ class Simulation:
         c_id = pb.loadURDF(path, physicsClientId=p_id)
         pb.resetBasePositionAndOrientation(c_id, [0, 0, 3], [0, 0, 0, 1], p_id)
 
+        position, orientation = pb.getBasePositionAndOrientation(
+            c_id, self.PHYSICS_CLIENT_ID
+        )
+        creature.update_position(position)
+
         # Simulation
         for step in range(iterations):
             pb.stepSimulation(physicsClientId=p_id)
@@ -46,10 +51,16 @@ class Simulation:
             if step % 24 == 0:
                 self._update_motors(c_id, creature)
 
-            position, orientation = pb.getBasePositionAndOrientation(
-                c_id, self.PHYSICS_CLIENT_ID
-            )
-            creature.update_position(position)
+            # Use this if the score system need to process path
+            # position, orientation = pb.getBasePositionAndOrientation(
+            #     c_id, self.PHYSICS_CLIENT_ID
+            # )
+            # creature.update_position(position)
+
+        position, orientation = pb.getBasePositionAndOrientation(
+            c_id, self.PHYSICS_CLIENT_ID
+        )
+        creature.update_position(position)
 
     def _update_motors(self, c_id: int, creature: Creature) -> None:
         """
