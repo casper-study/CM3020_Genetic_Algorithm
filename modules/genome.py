@@ -190,13 +190,23 @@ class URDFLink:
 
 class Genome:
     @staticmethod
-    def get_random_gene(length: int) -> GeneAarray:
-        return np.random.random(length)
+    def get_random_gene(
+        length: int, rng: np.random.Generator | None = None
+    ) -> GeneAarray:
+        if rng is None:
+            rng = np.random.default_rng()
+
+        return rng.random(length)
 
     @staticmethod
-    def get_random_genome(gene_length: int, gene_count: int) -> GenomeArray:
+    def get_random_genome(
+        gene_length: int, gene_count: int, rng: np.random.Generator | None = None
+    ) -> GenomeArray:
+        if rng is None:
+            rng = np.random.default_rng()
+
         return np.array(
-            [Genome.get_random_gene(gene_length) for _ in range(gene_count)]
+            [Genome.get_random_gene(gene_length, rng) for _ in range(gene_count)]
         )
 
     @staticmethod
@@ -331,3 +341,64 @@ class Genome:
                 sibling_idx += 1
 
         return expanded_links
+
+    @staticmethod
+    def crossover(
+        g1: GenomeArray, g2: GenomeArray, rng: np.random.Generator | None = None
+    ) -> GenomeArray:
+        if rng is None:
+            rng = np.random.default_rng()
+
+        crossover_point = int(np.floor(len(g1) * rng.random()))
+        if crossover_point > len(g2):
+            crossover_point = len(g2) - 1
+
+        g = np.concatenate((g1[0:crossover_point], g2[crossover_point:]))
+        return g
+
+    @staticmethod
+    def point_mutate(
+        genome: GenomeArray,
+        rate: float,
+        rng: np.random.Generator | None = None,
+    ) -> GenomeArray:
+        if rng is None:
+            rng = np.random.default_rng()
+
+        new_genome = copy.copy(genome)
+        for gene in new_genome:
+            if rng.random() < rate:
+                index = rng.integers(0, len(gene))
+                value = rng.random() - 0.5
+
+                gene[index] = gene[index] + value
+
+        return new_genome
+
+    @staticmethod
+    def shrink_mutate(
+        genome: GenomeArray, rate: float, rng: np.random.Generator | None = None
+    ) -> GenomeArray:
+        if rng is None:
+            rng = np.random.default_rng()
+
+        new_genome = copy.copy(genome)
+        if rng.random() < rate:
+            index = rng.integers(0, len(genome))
+            new_genome = np.delete(genome, index, 0)
+
+        return new_genome  # type: ignore
+
+    @staticmethod
+    def grow_mutate(
+        genome: GenomeArray, rate: float, rng: np.random.Generator | None = None
+    ) -> GenomeArray:
+        if rng is None:
+            rng = np.random.default_rng()
+
+        new_genome = copy.copy(genome)
+        if rng.random() < rate:
+            new_gene = Genome.get_random_gene(len(genome[0]), rng)
+            new_genome = np.append(genome, [new_gene], axis=0)  # type: ignore
+
+        return new_genome  # type: ignore

@@ -83,6 +83,33 @@ class TestGenome(unittest.TestCase):
             with self.subTest():
                 self.assertRegex(link.name, compiled_re)
 
+    def test_crossover(self):
+        g1 = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+        g2 = np.array([[10, 11, 12], [13, 14, 15], [16, 17, 18]])
+
+        g3 = Genome.crossover(g1, g2)
+
+        self.assertEqual(len(g1), len(g3))
+
+    def test_point_mutate(self):
+        g = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])
+        g_m = Genome.point_mutate(g, rate=0.5)
+
+        self.assertEqual(len(g), len(g_m))
+
+    def test_shrink_mutate(self):
+        g = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])
+        g_m = Genome.shrink_mutate(g, rate=0.5)
+
+        self.assertGreaterEqual(len(g), len(g_m))
+
+    def test_grow_mutate(self):
+        g = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])
+        g_m = Genome.grow_mutate(g, rate=0.5)
+
+        print(g_m)
+        self.assertLessEqual(len(g), len(g_m))
+
 
 if __name__ == "__main__":
     unittest.main()
