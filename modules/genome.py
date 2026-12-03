@@ -350,6 +350,10 @@ class Genome:
             rng = np.random.default_rng()
 
         crossover_point = int(np.floor(len(g1) * rng.random()))
+        if crossover_point == 0:
+            return copy.deepcopy(g2)
+        if crossover_point == len(g1) - 1:
+            return copy.deepcopy(g1)
         if crossover_point > len(g2):
             crossover_point = len(g2) - 1
 
@@ -360,16 +364,17 @@ class Genome:
     def point_mutate(
         genome: GenomeArray,
         rate: float,
+        amount: float,
         rng: np.random.Generator | None = None,
     ) -> GenomeArray:
         if rng is None:
             rng = np.random.default_rng()
 
-        new_genome = copy.copy(genome)
+        new_genome = copy.deepcopy(genome)
         for gene in new_genome:
             if rng.random() < rate:
                 index = rng.integers(0, len(gene))
-                value = rng.random() - 0.5
+                value = (rng.random() - 0.5) * amount
 
                 gene[index] = gene[index] + value
 
@@ -382,7 +387,7 @@ class Genome:
         if rng is None:
             rng = np.random.default_rng()
 
-        new_genome = copy.copy(genome)
+        new_genome = copy.deepcopy(genome)
         if rng.random() < rate:
             index = rng.integers(0, len(genome))
             new_genome = np.delete(genome, index, 0)
@@ -396,7 +401,7 @@ class Genome:
         if rng is None:
             rng = np.random.default_rng()
 
-        new_genome = copy.copy(genome)
+        new_genome = copy.deepcopy(genome)
         if rng.random() < rate:
             new_gene = Genome.get_random_gene(len(genome[0]), rng)
             new_genome = np.append(genome, [new_gene], axis=0)  # type: ignore

@@ -93,19 +93,19 @@ class TestGenome(unittest.TestCase):
 
     def test_point_mutate(self):
         g = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])
-        g_m = Genome.point_mutate(g, rate=0.5)
+        g_m = Genome.point_mutate(g, 0.5, 0.25)
 
         self.assertEqual(len(g), len(g_m))
 
     def test_shrink_mutate(self):
         g = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])
-        g_m = Genome.shrink_mutate(g, rate=0.5)
+        g_m = Genome.shrink_mutate(g, 0.5)
 
         self.assertGreaterEqual(len(g), len(g_m))
 
     def test_grow_mutate(self):
         g = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])
-        g_m = Genome.grow_mutate(g, rate=0.5)
+        g_m = Genome.grow_mutate(g, 0.5)
 
         self.assertLessEqual(len(g), len(g_m))
 
