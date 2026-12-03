@@ -30,10 +30,13 @@ class Motor:
 
 
 class Creature:
-    def __init__(self, gene_count: int) -> None:
+    def __init__(self, gene_count: int, rng: np.random.Generator | None = None) -> None:
+        if rng is None:
+            rng = np.random.default_rng()
+
         self.spec = Genome.get_gene_spec()
         self.args_num = len(self.spec)
-        self.dna = Genome.get_random_genome(self.args_num, gene_count)
+        self.dna = Genome.get_random_genome(self.args_num, gene_count, rng)
         self.flat_links = None
         self.expanded_links = None
         self.motors = None

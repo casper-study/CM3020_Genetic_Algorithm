@@ -3,8 +3,13 @@ import numpy as np
 
 
 class Population:
-    def __init__(self, size: int, gene_count: int) -> None:
-        self.creatures = [creature.Creature(gene_count) for _ in range(size)]
+    def __init__(
+        self, size: int, gene_count: int, rng: np.random.Generator | None = None
+    ) -> None:
+        if rng is None:
+            rng = np.random.default_rng()
+
+        self.creatures = [creature.Creature(gene_count, rng) for _ in range(size)]
 
     @staticmethod
     def get_fitness_map(fits: list[float]) -> list[float]:
