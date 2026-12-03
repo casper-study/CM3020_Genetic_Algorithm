@@ -43,7 +43,7 @@ class TestSimulation(unittest.TestCase):
 
     def test_multiprocess(self):
         p = population.Population(5, 3)
-        ts = simulation.ThreadSimulation(4)
+        ts = simulation.ThreadSimulation(4, root_path="./outputs/test")
 
         ts.eval_population(p, file_name="test_multiprocess")
         dists = [c.get_distance_travelled() for c in p.creatures]
