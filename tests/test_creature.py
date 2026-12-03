@@ -21,13 +21,13 @@ class TestCreature(unittest.TestCase):
 
     def test_to_XML(self):
         c = creature.Creature(4)
-        file_path = "./outputs/test_to_XML.urdf"
+        file_path = "./outputs/test/test_to_XML.urdf"
         xml_str = c.to_urdf(file_path)
 
         self.assertTrue(Path(file_path).exists())
 
     def test_load_URDF(self):
-        file_path = "./outputs/test_load_URDF.urdf"
+        file_path = "./outputs/test/test_load_URDF.urdf"
 
         with open(file_path, "w") as f:
             self.assertIsNotNone(f)
