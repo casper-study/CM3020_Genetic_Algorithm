@@ -107,7 +107,6 @@ class TestGenome(unittest.TestCase):
         g = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])
         g_m = Genome.grow_mutate(g, rate=0.5)
 
-        print(g_m)
         self.assertLessEqual(len(g), len(g_m))
 
 

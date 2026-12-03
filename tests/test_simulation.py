@@ -23,8 +23,6 @@ class TestSimulation(unittest.TestCase):
         s.run(c, "./outputs/test", file_name="test_distance_travelled")
         dist = c.get_distance_travelled()
 
-        # print(dist)
-
         self.assertGreater(dist, 0)
 
     def test_population(self):
@@ -37,7 +35,6 @@ class TestSimulation(unittest.TestCase):
             id += 1
 
         distance = [c.get_distance_travelled() for c in p.creatures]
-        # print(distance)
 
         self.assertEqual(len(distance), 10)
 
@@ -53,7 +50,6 @@ class TestSimulation(unittest.TestCase):
 
         ts.eval_population(p, file_name="test_multiprocess")
         dists = [c.get_distance_travelled() for c in p.creatures]
-        print(dists)
 
         self.assertEqual(len(dists), 5)
 
