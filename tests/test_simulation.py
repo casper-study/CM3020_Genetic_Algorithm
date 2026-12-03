@@ -1,7 +1,7 @@
 import unittest
 from modules import simulation, creature
 from modules import population
-import sys
+from pathlib import Path
 
 
 class TestSimulation(unittest.TestCase):
@@ -42,6 +42,12 @@ class TestSimulation(unittest.TestCase):
         self.assertEqual(len(distance), 10)
 
     def test_multiprocess(self):
+        # Remove previous files
+        path = Path("./outputs/test")
+        for file_path in path.glob("test_multiprocess_*.urdf"):
+            if file_path.is_file():
+                file_path.unlink()
+
         p = population.Population(5, 3)
         ts = simulation.ThreadSimulation(4, root_path="./outputs/test")
 
