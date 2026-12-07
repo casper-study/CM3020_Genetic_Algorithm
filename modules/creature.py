@@ -50,6 +50,7 @@ class Creature:
         self.motors = None
         self.start_position = None
         self.last_position = None
+        self.path_length = 0
 
         self.get_flat_links()
         self.get_expanded_links()
@@ -161,19 +162,27 @@ class Creature:
 
     def update_position(self, posistion: list[float]) -> None:
         """
-        Store position at self.start_position at first time.
-        Afterwards, it store at self.last_position
+        Based on the last_position calculate path length and update current position in self.last_position.
+        When first time update, the position will also be saved in self.start_position.
 
         Args:
             position: A list of float corresponding to x, y, and z
         """
+        if self.last_position is not None:
+            p1 = np.array(self.last_position)
+            p2 = np.array(posistion)
+            self.path_length += np.linalg.norm(p1 - p2)
 
         if self.start_position is None:
             self.start_position = posistion
-        else:
-            self.last_position = posistion
+        
+        self.last_position = posistion
 
     def get_distance_travelled(self) -> float:
+        """
+        Based on the start and end position store inside, calculate the distance.
+        """
+        
         p1 = np.array(self.start_position)
         p2 = np.array(self.last_position)
 
