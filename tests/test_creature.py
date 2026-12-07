@@ -29,7 +29,7 @@ class TestCreature(unittest.TestCase):
     def test_load_URDF(self):
         file_path = "./outputs/test/test_load_URDF.urdf"
 
-        with open(file_path, "w") as f:
+        with open(file_path, "w", encoding="utf-8") as f:
             self.assertIsNotNone(f)
 
 

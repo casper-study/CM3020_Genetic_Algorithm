@@ -134,7 +134,7 @@ class Creature:
             robot_tag.appendChild(link.to_joint_element(a_dom))
 
         xml_str = robot_tag.toprettyxml()
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             f.write(f'<?xml version="1.0"?>\n{xml_str}')
 
         return xml_str
