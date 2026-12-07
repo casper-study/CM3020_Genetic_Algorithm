@@ -1,5 +1,5 @@
 from pathlib import Path
-from modules.genome import GenomeArray, GeneSpec
+from .genome import GenomeArray, GeneSpec
 import json
 import numpy as np
 

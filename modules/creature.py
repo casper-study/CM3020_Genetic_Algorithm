@@ -1,4 +1,4 @@
-from modules.genome import Genome, URDFLink, GenomeArray
+from .genome import Genome, URDFLink, GenomeArray
 from xml.dom.minidom import getDOMImplementation
 from enum import Enum
 import numpy as np

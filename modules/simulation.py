@@ -1,7 +1,7 @@
 import pybullet as pb
-from modules.creature import Creature
-from modules.population import Population
-from modules.record import Record
+from .creature import Creature
+from .population import Population
+from .record import Record
 from multiprocessing import Pool
 import sys
 from pathlib import Path
