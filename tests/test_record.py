@@ -1,5 +1,4 @@
-from modules.record import Record
-from modules.genome import Genome
+from modules import Record, Genome
 import unittest
 import numpy as np
 

@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from modules.genome import Genome
+from modules import Genome
 import re
 
 
