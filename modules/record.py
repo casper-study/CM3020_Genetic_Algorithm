@@ -62,3 +62,8 @@ class Record:
     def load_gene_spec_json(root_path: str, file_name: str) -> GeneSpec:
         with open(f"{root_path}/{file_name}.json", "r", encoding="utf-8") as f:
             return json.load(f)
+        
+    @staticmethod
+    def load_GA_config_json(root_path: str, file_name: str):
+        with open(f"{root_path}/{file_name}.json", "r", encoding="utf-8") as f:
+                    return json.load(f)
