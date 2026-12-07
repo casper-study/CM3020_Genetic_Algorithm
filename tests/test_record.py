@@ -8,9 +8,9 @@ class TestRecord(unittest.TestCase):
         root_path = "./outputs/test"
         file_name = "test_dna_conversion"
         
-        Record.write_dna(dna, root_path, file_name)
+        Record.export_dna_csv(dna, root_path, file_name)
         
-        dna_from_file = Record.get_dna(root_path, file_name)
+        dna_from_file = Record.load_dna_csv(root_path, file_name)
         
         np.testing.assert_allclose(dna, dna_from_file)
 

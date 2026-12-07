@@ -11,17 +11,18 @@ class TestGA(unittest.TestCase):
         # Setup
         root_path = "./outputs/test/GA"
         p = population.Population(10, 3)
-        s = simulation.ThreadSimulation(8, root_path)
+        s = simulation.ThreadSimulation(8)
         generation_times = 10
         
         # Remove previous files
         path = Path(root_path)
-        for file_path in path.glob("*.(urdf | csv)"):
-            if file_path.is_file():
-                file_path.unlink()
+        for pattern in ("*.urdf", "*.csv"):
+            for file_path in path.glob(pattern):
+                if file_path.is_file():
+                    file_path.unlink()
 
         # First Gen
-        s.eval_population(p, file_name="Gen0")
+        s.eval_population(p, root_path, file_name="Gen0")
 
         for generation in range(1, generation_times):
             # Calculate fitness
@@ -32,7 +33,7 @@ class TestGA(unittest.TestCase):
             fittest_idx = np.argmax(fits)
             elite_ref = p.creatures[fittest_idx]
             elite = creature.Creature(len(elite_ref.dna), copy.deepcopy(elite_ref.dna), elite_ref.rng)
-            Record.write_dna(elite.dna, root_path, f"Gen{generation}_elite")
+            Record.export_dna_csv(elite.dna, root_path, f"Gen{generation}_elite")
             
             # Select parents & Mutate
             new_generation = [elite]
@@ -51,7 +52,7 @@ class TestGA(unittest.TestCase):
             p.creatures = new_generation
             
             # Simulation
-            s.eval_population(p, file_name=f"Gen{generation}")
+            s.eval_population(p, root_path, file_name=f"Gen{generation}")
 
         self.assertIsNotNone(genetic_alogirthm)
 

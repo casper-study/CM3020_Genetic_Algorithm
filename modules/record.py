@@ -24,7 +24,7 @@ class Record:
         pass
     
     @staticmethod
-    def write_dna(dna: GenomeArray, root_path: str, file_name: str) -> None:
+    def export_dna_csv(dna: GenomeArray, root_path: str, file_name: str) -> None:
         Path(root_path).mkdir(parents=True, exist_ok=True)
         
         with open(f"{root_path}/{file_name}.csv", "w", encoding="utf-8") as f:
@@ -33,7 +33,7 @@ class Record:
                 f.write(line)
                 
     @staticmethod
-    def get_dna(root_path: str, file_name: str) -> GenomeArray:
+    def load_dna_csv(root_path: str, file_name: str) -> GenomeArray:
         dna = []
         with open(f"{root_path}/{file_name}.csv", "r", encoding="utf-8") as f:
             for line in f:
