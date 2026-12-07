@@ -1,4 +1,4 @@
-from modules.genome import Genome, URDFLink
+from modules.genome import Genome, URDFLink, GenomeArray
 from xml.dom.minidom import getDOMImplementation
 from enum import Enum
 import numpy as np
@@ -30,13 +30,21 @@ class Motor:
 
 
 class Creature:
-    def __init__(self, gene_count: int, rng: np.random.Generator | None = None) -> None:
+    def __init__(
+        self,
+        gene_count: int,
+        dna: GenomeArray | None = None,
+        rng: np.random.Generator | None = None,
+    ) -> None:
         if rng is None:
             rng = np.random.default_rng()
 
         self.spec = Genome.get_gene_spec()
         self.args_num = len(self.spec)
-        self.dna = Genome.get_random_genome(self.args_num, gene_count, rng)
+        if dna is None:
+            self.dna = Genome.get_random_genome(self.args_num, gene_count, rng)
+        else:
+            self.dna = dna
         self.flat_links = None
         self.expanded_links = None
         self.motors = None
@@ -45,6 +53,9 @@ class Creature:
 
         self.get_flat_links()
         self.get_expanded_links()
+
+    def set_dna(self, dna: GenomeArray):
+        raise NotImplementedError
 
     def get_flat_links(self, retrieve_again: bool = False) -> list[URDFLink]:
         """
