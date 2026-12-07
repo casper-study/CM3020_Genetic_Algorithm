@@ -352,9 +352,9 @@ class Genome:
         crossover_point = int(np.floor(len(g1) * rng.random()))
         if crossover_point == 0:
             return g2.copy()
-        if crossover_point == len(g1) - 1:
+        if crossover_point == len(g1):
             return g1.copy()
-        if crossover_point > len(g2):
+        if crossover_point >= len(g2):
             crossover_point = len(g2) - 1
 
         g = np.concatenate((g1[0:crossover_point], g2[crossover_point:]))
@@ -376,7 +376,7 @@ class Genome:
                 index = rng.integers(0, len(gene))
                 value = (rng.random() - 0.5) * amount
 
-                gene[index] = gene[index] + value
+                gene[index] = np.clip(gene[index] + value, 0, 1)
 
         return new_genome
 

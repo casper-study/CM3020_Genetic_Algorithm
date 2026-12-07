@@ -96,6 +96,16 @@ class TestGenome(unittest.TestCase):
         g_m = Genome.point_mutate(g, 0.5, 0.25)
 
         self.assertEqual(len(g), len(g_m))
+    
+    def test_point_mutate_boundry(self):
+        g = np.array([[1.0, 0.0, 1.0], [0.0, 1.0, 0.0]])
+        g_m = Genome.point_mutate(g, 1.0, 1.0)
+        
+        for i in range(len(g_m)):
+            for j in range(len(g_m[i])):
+                with self.subTest(i=i, j=j):
+                    self.assertGreaterEqual(g_m[i][j], 0)
+                    self.assertLessEqual(g_m[i][j], 1)
 
     def test_shrink_mutate(self):
         g = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])
