@@ -1,5 +1,5 @@
 from modules.record import Record
-from modules.genome import Genome, GeneSpec
+from modules.genome import Genome
 import unittest
 import numpy as np
 
