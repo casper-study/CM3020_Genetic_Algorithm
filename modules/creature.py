@@ -37,12 +37,14 @@ class Creature:
         rng: np.random.Generator | None = None,
     ) -> None:
         if rng is None:
-            rng = np.random.default_rng()
+            self.rng = np.random.default_rng()
+        else:
+            self.rng = rng
 
         self.spec = Genome.get_gene_spec()
         self.args_num = len(self.spec)
         if dna is None:
-            self.dna = Genome.get_random_genome(self.args_num, gene_count, rng)
+            self.dna = Genome.get_random_genome(self.args_num, gene_count, self.rng)
         else:
             self.dna = dna
         self.flat_links = None

@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 from modules import population, simulation, genetic_alogirthm, creature, genome
+import copy
 import numpy as np
 
 
@@ -24,8 +25,14 @@ class TestGA(unittest.TestCase):
             # Select parents
             fits = [c.get_distance_travelled() for c in p.creatures]
             fitsmap = population.Population.get_fitness_map(fits)
-            new_generation = []
-            for _ in range(len(p.creatures)):
+            
+            # Store fittest
+            fittest_idx = np.argmax(fits)
+            elite_ref = p.creatures[fittest_idx]
+            elite = creature.Creature(len(elite_ref.dna), copy.deepcopy(elite_ref.dna), elite_ref.rng)
+            
+            new_generation = [elite]
+            for _ in range(len(p.creatures) - 1):
                 p1_idx = population.Population.select_parent(fitsmap)
                 p2_idx = population.Population.select_parent(fitsmap)
                 dna = genome.Genome.crossover(
