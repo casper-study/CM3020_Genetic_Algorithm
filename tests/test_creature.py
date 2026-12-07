@@ -1,6 +1,5 @@
 import unittest
 from modules import creature
-from pathlib import Path
 
 
 class TestCreature(unittest.TestCase):
@@ -21,10 +20,9 @@ class TestCreature(unittest.TestCase):
 
     def test_to_XML(self):
         c = creature.Creature(4)
-        file_path = "./outputs/test/test_to_XML.urdf"
-        xml_str = c.to_urdf(file_path)
+        xml_str = c.to_urdf()
 
-        self.assertTrue(Path(file_path).exists())
+        self.assertIsNotNone(xml_str)
 
     def test_load_URDF(self):
         file_path = "./outputs/test/test_load_URDF.urdf"

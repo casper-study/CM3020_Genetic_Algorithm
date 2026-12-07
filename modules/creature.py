@@ -99,15 +99,12 @@ class Creature:
 
         return self.expanded_links
 
-    def to_urdf(self, path: str) -> str:
+    def to_urdf(self) -> str:
         """
-        Convert expaned_links into a urdf file.
-
-        Args:
-            path: File path to save the generated URDF
+        Convert expaned_links into a urdf content.
 
         Return:
-            The content of urdf without the XML declaration.
+            Content of the urdf.
         """
 
         expanded_links = self.expanded_links
@@ -133,11 +130,7 @@ class Creature:
                 continue
             robot_tag.appendChild(link.to_joint_element(a_dom))
 
-        xml_str = robot_tag.toprettyxml()
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(f'<?xml version="1.0"?>\n{xml_str}')
-
-        return xml_str
+        return f'<?xml version="1.0"?>\n{robot_tag.toprettyxml()}'
 
     def get_motors(self) -> list[Motor]:
         """

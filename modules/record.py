@@ -24,6 +24,13 @@ class Record:
         pass
     
     @staticmethod
+    def export_urdf(content: str, root_path: str, file_name: str) -> None:
+        Path(root_path).mkdir(parents=True, exist_ok=True)
+        
+        with open(f"{root_path}/{file_name}.urdf", "w", encoding="utf-8") as f:
+            f.write(content)
+    
+    @staticmethod
     def export_dna_csv(dna: GenomeArray, root_path: str, file_name: str) -> None:
         Path(root_path).mkdir(parents=True, exist_ok=True)
         

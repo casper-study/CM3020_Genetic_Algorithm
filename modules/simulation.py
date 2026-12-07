@@ -41,17 +41,15 @@ class Simulation:
         floor = pb.createMultiBody(floor_shpae, floor_shpae, physicsClientId=p_id)
 
         # File generation
-        if file_name is not None:
-            path = f"{root_path}/{file_name}.urdf"
-        else:
+        if file_name is None:
             dt_utc = datetime.fromtimestamp(time.time(), tz=timezone.utc)
             dt_formatted = dt_utc.strftime("%Y%m%d_%H%M%S")
             uid = uuid.uuid4().hex[:8]
-            path = f"{root_path}/{dt_formatted}_{uid}.urdf"
-        creature.to_urdf(path)
+            file_name = f"{dt_formatted}_{uid}"
+        Record.export_urdf(creature.to_urdf(), root_path, file_name)
 
         # Setup creature
-        c_id = pb.loadURDF(path, physicsClientId=p_id)
+        c_id = pb.loadURDF(f"{root_path}/{file_name}.urdf", physicsClientId=p_id)
         pb.resetBasePositionAndOrientation(c_id, [0, 0, 3], [0, 0, 0, 1], p_id)
 
         position, orientation = pb.getBasePositionAndOrientation(
@@ -109,16 +107,15 @@ class ThreadSimulation:
     def __init__(
         self,
         pool_size: int,
-        best_urdf_amount: int = 5
+        best_dna_amount: int = 5
     ) -> None:
         """
         Args:
             pool_size: Decide the maxinum amount of simulations will run in the same time
-            root_path: A directory path that save all the urdf files. By default, it will save at "./outputs"
             best_urdf_amount: Decide the maxinum amount of urdf files will be saved based on the score. By default, it will save 5 files.
         """
         self.pool = [Simulation(i) for i in range(pool_size)]
-        self.best_urdf_amount = best_urdf_amount
+        self.best_dna_amount = best_dna_amount
         
         # Platform check
         self.is_linux = sys.platform.startswith("linux")
@@ -167,13 +164,14 @@ class ThreadSimulation:
         population.creatures = new_creatures
 
         # Save files to root path
-        best_creatures = sorted(
-            new_creatures, key=lambda c: c.get_distance_travelled(), reverse=True
-        )[: self.best_urdf_amount]
+        if file_name is not None:
+            best_creatures = sorted(
+                new_creatures, key=lambda c: c.get_distance_travelled(), reverse=True
+            )[: self.best_dna_amount]
 
-        for i in range(len(best_creatures)):
-            c = best_creatures[i]
-            Record.export_dna_csv(c.dna, root_path, f"{file_name}_{i}_{c.get_distance_travelled():.2f}")
+            for i in range(len(best_creatures)):
+                c = best_creatures[i]
+                Record.export_dna_csv(c.dna, root_path, f"{file_name}_{i}_{c.get_distance_travelled():.2f}")
 
     @staticmethod
     def execute(

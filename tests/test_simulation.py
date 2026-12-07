@@ -41,14 +41,14 @@ class TestSimulation(unittest.TestCase):
     def test_multiprocess(self):
         # Remove previous files
         path = Path("./outputs/test")
-        for file_path in path.glob("test_multiprocess_*.urdf"):
+        for file_path in path.glob("test_multiprocess_*.csv"):
             if file_path.is_file():
                 file_path.unlink()
 
         p = population.Population(5, 3)
-        ts = simulation.ThreadSimulation(4, root_path="./outputs/test")
+        ts = simulation.ThreadSimulation(4)
 
-        ts.eval_population(p, file_name="test_multiprocess")
+        ts.eval_population(p, root_path="./outputs/test", file_name="test_multiprocess")
         dists = [c.get_distance_travelled() for c in p.creatures]
 
         self.assertEqual(len(dists), 5)
