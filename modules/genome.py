@@ -1,6 +1,6 @@
 import numpy as np
 from numpy.typing import NDArray
-from typing import TypedDict, Literal, cast
+from typing import TypedDict, cast
 from xml.dom.minidom import getDOMImplementation, Document, Element
 import copy
 
@@ -351,9 +351,9 @@ class Genome:
 
         crossover_point = int(np.floor(len(g1) * rng.random()))
         if crossover_point == 0:
-            return copy.deepcopy(g2)
+            return g2.copy()
         if crossover_point == len(g1) - 1:
-            return copy.deepcopy(g1)
+            return g1.copy()
         if crossover_point > len(g2):
             crossover_point = len(g2) - 1
 
@@ -370,7 +370,7 @@ class Genome:
         if rng is None:
             rng = np.random.default_rng()
 
-        new_genome = copy.deepcopy(genome)
+        new_genome = genome.copy()
         for gene in new_genome:
             if rng.random() < rate:
                 index = rng.integers(0, len(gene))
@@ -387,14 +387,13 @@ class Genome:
         if rng is None:
             rng = np.random.default_rng()
 
-        new_genome = copy.deepcopy(genome)
-        if len(new_genome) == 1:
-            return new_genome
+        if len(genome) == 1:
+            return genome.copy()
         if rng.random() < rate:
             index = rng.integers(0, len(genome))
-            new_genome = np.delete(genome, index, 0)
+            return np.delete(genome, index, 0)
 
-        return new_genome  # type: ignore
+        return genome.copy()
 
     @staticmethod
     def grow_mutate(
@@ -403,9 +402,8 @@ class Genome:
         if rng is None:
             rng = np.random.default_rng()
 
-        new_genome = copy.deepcopy(genome)
         if rng.random() < rate:
             new_gene = Genome.get_random_gene(len(genome[0]), rng)
-            new_genome = np.append(genome, [new_gene], axis=0)  # type: ignore
+            return np.vstack((genome, new_gene))
 
-        return new_genome  # type: ignore
+        return genome.copy()

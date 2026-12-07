@@ -2,7 +2,6 @@ import unittest
 from pathlib import Path
 from modules import population, simulation, genetic_alogirthm, creature, genome
 from modules.record import Record
-import copy
 import numpy as np
 
 
@@ -32,7 +31,7 @@ class TestGA(unittest.TestCase):
             # Store fittest
             fittest_idx = np.argmax(fits)
             elite_ref = p.creatures[fittest_idx]
-            elite = creature.Creature(len(elite_ref.dna), copy.deepcopy(elite_ref.dna), elite_ref.rng)
+            elite = creature.Creature(len(elite_ref.dna), elite_ref.dna.copy(), elite_ref.rng)
             Record.export_dna_csv(elite.dna, root_path, f"Gen{generation}_elite")
             
             # Select parents & Mutate
