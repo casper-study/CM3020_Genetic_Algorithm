@@ -9,7 +9,7 @@ class Population:
         if rng is None:
             rng = np.random.default_rng()
 
-        self.creatures = [creature.Creature(gene_count, rng) for _ in range(size)]
+        self.creatures = [creature.Creature(gene_count, rng=rng) for _ in range(size)]
 
     @staticmethod
     def get_fitness_map(fits: list[float]) -> list[float]:
