@@ -47,10 +47,14 @@ class Population:
         if rng is None:
             rng = np.random.default_rng()
         r = rng.random()
-        r = r * fitmap[-1]
+        finding_value = r * fitmap[-1]
+
+        # Give a random index when fitmap[-1] is zero
+        if fitmap[-1] == 0:
+            finding_value = rng.integers(0, len(fitmap))
 
         for i in range(len(fitmap)):
-            if r <= fitmap[i]:
+            if finding_value < fitmap[i]:
                 return i
 
         return -1

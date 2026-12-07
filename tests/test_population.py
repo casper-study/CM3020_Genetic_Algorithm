@@ -25,7 +25,7 @@ class TestWheelSelection(unittest.TestCase):
 
         p_id = population.Population.select_parent(fitmap)
 
-        self.assertLessEqual(p_id, len(fits))
+        self.assertLess(p_id, len(fits))
 
 
 if __name__ == "__main__":
