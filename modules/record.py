@@ -1,7 +1,6 @@
 from pathlib import Path
 from modules.genome import GenomeArray
-
-DNA_PATH = "./outputs/dna"
+import numpy as np
 
 class Record:
     def __init__(self, path: str, config: dict):
@@ -25,15 +24,18 @@ class Record:
         pass
     
     @staticmethod
-    def write_dna(dna: GenomeArray, file_name: str) -> None:
-        with open(f"{DNA_PATH}/{file_name}.csv", "w", encoding="utf-8") as f:
-            for gene in dna:
-                f.write(f"{", ".join(gene)}\n")
+    def write_dna(dna: GenomeArray, root_path: str, file_name: str) -> None:
+        Path(root_path).mkdir(parents=True, exist_ok=True)
+        
+        with open(f"{root_path}/{file_name}.csv", "w", encoding="utf-8") as f:
+            for gene in dna:                
+                line = ", ".join(str(value) for value in gene) + "\n"
+                f.write(line)
                 
     @staticmethod
-    def get_dna(file_name: str) -> GenomeArray:
+    def get_dna(root_path: str, file_name: str) -> GenomeArray:
         dna = []
-        with open(f"{DNA_PATH}/{file_name}.csv", "r", encoding="utf-8") as f:
+        with open(f"{root_path}/{file_name}.csv", "r", encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 
@@ -41,4 +43,4 @@ class Record:
                     gene = [float(value) for value in line.split(",")]
                     dna.append(gene)
                     
-        return dna # type: ignore
+        return np.array(dna, dtype=np.float64)
