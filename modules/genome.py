@@ -388,6 +388,8 @@ class Genome:
             rng = np.random.default_rng()
 
         new_genome = copy.deepcopy(genome)
+        if len(new_genome) == 1:
+            return new_genome
         if rng.random() < rate:
             index = rng.integers(0, len(genome))
             new_genome = np.delete(genome, index, 0)
