@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 from modules import population, simulation, genetic_alogirthm, creature, genome
+from modules.record import Record
 import copy
 import numpy as np
 
@@ -8,21 +9,22 @@ import numpy as np
 class TestGA(unittest.TestCase):
     def test_exist(self):
         # Setup
+        root_path = "./outputs/test/GA"
         p = population.Population(10, 3)
-        s = simulation.ThreadSimulation(8, "./outputs/test")
+        s = simulation.ThreadSimulation(8, root_path)
         generation_times = 10
         
         # Remove previous files
-        path = Path("./outputs/test")
-        for file_path in path.glob("test_GA_*.urdf"):
+        path = Path(root_path)
+        for file_path in path.glob("*.(urdf | csv)"):
             if file_path.is_file():
                 file_path.unlink()
 
-        for generation in range(generation_times):
-            # Simulation
-            s.eval_population(p, file_name=f"test_GA_Gen{generation}")
+        # First Gen
+        s.eval_population(p, file_name="Gen0")
 
-            # Select parents
+        for generation in range(1, generation_times):
+            # Calculate fitness
             fits = [c.get_distance_travelled() for c in p.creatures]
             fitsmap = population.Population.get_fitness_map(fits)
             
@@ -30,7 +32,9 @@ class TestGA(unittest.TestCase):
             fittest_idx = np.argmax(fits)
             elite_ref = p.creatures[fittest_idx]
             elite = creature.Creature(len(elite_ref.dna), copy.deepcopy(elite_ref.dna), elite_ref.rng)
+            Record.write_dna(elite.dna, root_path, f"Gen{generation}_elite")
             
+            # Select parents & Mutate
             new_generation = [elite]
             for _ in range(len(p.creatures) - 1):
                 p1_idx = population.Population.select_parent(fitsmap)
@@ -45,6 +49,9 @@ class TestGA(unittest.TestCase):
                 new_generation.append(c)
 
             p.creatures = new_generation
+            
+            # Simulation
+            s.eval_population(p, file_name=f"Gen{generation}")
 
         self.assertIsNotNone(genetic_alogirthm)
 
