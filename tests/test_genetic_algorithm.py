@@ -1,0 +1,46 @@
+import unittest
+from pathlib import Path
+from modules import population, simulation, genetic_alogirthm, creature, genome
+import numpy as np
+
+
+class TestGA(unittest.TestCase):
+    def test_exist(self):
+        # Setup
+        p = population.Population(10, 3)
+        s = simulation.ThreadSimulation(8, "./outputs/test")
+        generation_times = 10
+        
+        # Remove previous files
+        path = Path("./outputs/test")
+        for file_path in path.glob("test_GA_*.urdf"):
+            if file_path.is_file():
+                file_path.unlink()
+
+        for generation in range(generation_times):
+            # Simulation
+            s.eval_population(p, file_name=f"test_GA_Gen{generation}")
+
+            # Select parents
+            fits = [c.get_distance_travelled() for c in p.creatures]
+            fitsmap = population.Population.get_fitness_map(fits)
+            new_generation = []
+            for _ in range(len(p.creatures)):
+                p1_idx = population.Population.select_parent(fitsmap)
+                p2_idx = population.Population.select_parent(fitsmap)
+                dna = genome.Genome.crossover(
+                    p.creatures[p1_idx].dna, p.creatures[p2_idx].dna
+                )
+                dna = genome.Genome.point_mutate(dna, 0.1, 0.25)
+                dna = genome.Genome.grow_mutate(dna, 0.25)
+                dna = genome.Genome.shrink_mutate(dna, 0.25)
+                c = creature.Creature(1, dna=dna)
+                new_generation.append(c)
+
+            p.creatures = new_generation
+
+        self.assertIsNotNone(genetic_alogirthm)
+
+
+if __name__ == "__main__":
+    unittest.main()
