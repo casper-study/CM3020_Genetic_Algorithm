@@ -1,5 +1,6 @@
 from pathlib import Path
-from modules.genome import GenomeArray
+from modules.genome import GenomeArray, GeneSpec
+import json
 import numpy as np
 
 class Record:
@@ -51,3 +52,13 @@ class Record:
                     dna.append(gene)
                     
         return np.array(dna, dtype=np.float64)
+    
+    @staticmethod
+    def export_gene_spec_json(spec: GeneSpec, root_path: str, file_name: str) -> None:
+        with open(f"{root_path}/{file_name}.json", "w", encoding="utf-8") as f:
+            json.dump(spec, f, ensure_ascii=False, indent=4)
+            
+    @staticmethod
+    def load_gene_spec_json(root_path: str, file_name: str) -> GeneSpec:
+        with open(f"{root_path}/{file_name}.json", "r", encoding="utf-8") as f:
+            return json.load(f)

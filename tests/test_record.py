@@ -1,4 +1,5 @@
 from modules.record import Record
+from modules.genome import Genome, GeneSpec
 import unittest
 import numpy as np
 
@@ -13,6 +14,15 @@ class TestRecord(unittest.TestCase):
         dna_from_file = Record.load_dna_csv(root_path, file_name)
         
         np.testing.assert_allclose(dna, dna_from_file)
+        
+    def test_gene_spec_conversion(self):
+        spec = Genome.get_gene_spec()
+        root_path = "./outputs/test"
+        file_name = "test_gene_spec_conversion"
+        Record.export_gene_spec_json(spec, root_path, file_name)
+        
+        spec_from_json = Record.load_gene_spec_json(root_path, file_name)
+        self.assertDictEqual(spec_from_json, spec)
 
 if __name__ == "__main__":
     unittest.main()
