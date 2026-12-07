@@ -1,6 +1,7 @@
 import pybullet as pb
 from modules.creature import Creature
 from modules.population import Population
+from modules.record import Record
 from multiprocessing import Pool
 import sys
 from pathlib import Path
@@ -108,8 +109,7 @@ class ThreadSimulation:
     def __init__(
         self,
         pool_size: int,
-        root_path: str = "./outputs",
-        best_urdf_amount: int = 5,
+        best_urdf_amount: int = 5
     ) -> None:
         """
         Args:
@@ -117,20 +117,18 @@ class ThreadSimulation:
             root_path: A directory path that save all the urdf files. By default, it will save at "./outputs"
             best_urdf_amount: Decide the maxinum amount of urdf files will be saved based on the score. By default, it will save 5 files.
         """
-
         self.pool = [Simulation(i) for i in range(pool_size)]
-        self.root_path = root_path
         self.best_urdf_amount = best_urdf_amount
+        
+        # Platform check
         self.is_linux = sys.platform.startswith("linux")
         if not self.is_linux:
             raise RuntimeError("ThreadSimulation is only supported on Linux (or WSL).")
 
-        # Make sure directory is exist
-        Path(self.root_path).mkdir(parents=True, exist_ok=True)
-
     def eval_population(
         self,
         population: Population,
+        root_path: str,
         iterations: int = 2400,
         file_name: str | None = None,
     ):
@@ -169,17 +167,13 @@ class ThreadSimulation:
         population.creatures = new_creatures
 
         # Save files to root path
-        if self.is_linux:
-            best_creatures = sorted(
-                new_creatures, key=lambda c: c.get_distance_travelled(), reverse=True
-            )[: self.best_urdf_amount]
+        best_creatures = sorted(
+            new_creatures, key=lambda c: c.get_distance_travelled(), reverse=True
+        )[: self.best_urdf_amount]
 
-            idx = 0
-            for c in best_creatures:
-                dist = c.get_distance_travelled()
-                path = f"{self.root_path}/{file_name}_{idx}_{dist:.2f}.urdf"
-                c.to_urdf(path)
-                idx += 1
+        for i in range(len(best_creatures)):
+            c = best_creatures[i]
+            Record.export_dna_csv(c.dna, root_path, f"{file_name}_{i}_{c.get_distance_travelled():.2f}")
 
     @staticmethod
     def execute(
