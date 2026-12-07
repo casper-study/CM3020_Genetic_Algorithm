@@ -11,7 +11,7 @@ class ParamSpec(TypedDict):
     ind: int
 
 
-GeneAarray = NDArray[np.float64]  # 1D Array (gene_length, )
+GeneArray = NDArray[np.float64]  # 1D Array (gene_length, )
 GenomeArray = NDArray[np.float64]  # 2D Array (gene_count, gene_length, )
 GeneDict = TypedDict(
     "GeneDict",
@@ -192,7 +192,7 @@ class Genome:
     @staticmethod
     def get_random_gene(
         length: int, rng: np.random.Generator | None = None
-    ) -> GeneAarray:
+    ) -> GeneArray:
         if rng is None:
             rng = np.random.default_rng()
 
@@ -240,7 +240,7 @@ class Genome:
         return spec_def
 
     @staticmethod
-    def gene_to_dict(gene: GeneAarray, spec: GeneSpec | None = None) -> GeneDict:
+    def gene_to_dict(gene: GeneArray, spec: GeneSpec | None = None) -> GeneDict:
         if spec is None:
             spec = Genome.get_gene_spec()
 
